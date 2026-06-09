@@ -1,0 +1,25 @@
+{{- $fullname := include "todo-app.fullname" . }}
+Release "{{ .Release.Name }}" installed in namespace "{{ .Release.Namespace }}".
+
+Access the app
+──────────────
+Primary — via Ingress (requires port 80 free on localhost):
+  http://{{ .Values.ingress.host }}
+
+  If {{ .Values.ingress.host }} does not resolve, add it to /etc/hosts:
+    echo "127.0.0.1 {{ .Values.ingress.host }}" | sudo tee -a /etc/hosts
+
+Fallback — port-forward (no /etc/hosts change needed):
+  kubectl port-forward service/{{ $fullname }}-frontend 8080:{{ .Values.frontend.service.port }} \
+    -n {{ .Release.Namespace }}
+  Then open: http://localhost:8080
+
+Check pod status
+────────────────
+  kubectl get pods -n {{ .Release.Namespace }}
+
+Useful commands
+───────────────
+  helm status {{ .Release.Name }} -n {{ .Release.Namespace }}
+  helm upgrade {{ .Release.Name }} ./charts/todo-app -n {{ .Release.Namespace }}
+  helm uninstall {{ .Release.Name }} -n {{ .Release.Namespace }}

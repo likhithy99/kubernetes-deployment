@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo
+  namespace: todo-app
+  labels:
+    app: todo-app
+    component: mongo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todo-app
+      component: mongo
+  template:
+    metadata:
+      labels:
+        app: todo-app
+        component: mongo
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:7
+          ports:
+            - containerPort: 27017
+          volumeMounts:
+            - name: mongo-data
+              mountPath: /data/db
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            exec:
+              command:
+                - mongosh
+                - --eval
+                - "db.adminCommand('ping')"
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - mongosh
+                - --eval
+                - "db.adminCommand('ping')"
+            initialDelaySeconds: 40
+            periodSeconds: 20
+            failureThreshold: 5
+      volumes:
+        - name: mongo-data
+          persistentVolumeClaim:
+            claimName: mongo-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo
+  namespace: todo-app
+  labels:
+    app: todo-app
+    component: mongo
+spec:
+  selector:
+    app: todo-app
+    component: mongo
+  ports:
+    - port: 27017
+      targetPort: 27017
+  type: ClusterIP

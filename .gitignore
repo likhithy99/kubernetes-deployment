@@ -1,0 +1,7 @@
+
+# AI tooling artifacts
+.claude/
+CLAUDE.md
+AGENTS.md
+memory/
+*.log

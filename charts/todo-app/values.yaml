@@ -1,0 +1,83 @@
+# Override the chart name (default: chart name from Chart.yaml)
+nameOverride: ""
+# Override the full resource name prefix (default: <release>-<chart>)
+fullnameOverride: ""
+
+# ── Frontend ───────────────────────────────────────────────
+frontend:
+  replicaCount: 1
+  image:
+    repository: todo-frontend
+    tag: local
+  imagePullPolicy: Never   # "Never" keeps kind from hitting a remote registry
+  service:
+    port: 80
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+# ── API ────────────────────────────────────────────────────
+api:
+  replicaCount: 1
+  image:
+    repository: todo-api
+    tag: local
+  imagePullPolicy: Never
+  service:
+    port: 3000
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+# ── MongoDB ────────────────────────────────────────────────
+mongo:
+  image:
+    repository: mongo
+    tag: "7"
+  service:
+    port: 27017
+  database: todos
+  persistence:
+    size: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# ── Redis ──────────────────────────────────────────────────
+redis:
+  image:
+    repository: redis
+    tag: 7-alpine
+  service:
+    port: 6379
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# ── Ingress ────────────────────────────────────────────────
+ingress:
+  className: nginx
+  host: todo.local
+
+# ── Secrets ────────────────────────────────────────────────
+# Values are stored as plaintext here; templates apply b64enc.
+# For production use sealed-secrets or an external secrets operator.
+secret:
+  mongoRootUsername: admin
+  mongoRootPassword: placeholder

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "todo-app.fullname" . }}-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "todo-app.labels" . | nindent 4 }}
+data:
+  MONGO_URI: "mongodb://{{ include "todo-app.fullname" . }}-mongo:{{ .Values.mongo.service.port }}/{{ .Values.mongo.database }}"
+  REDIS_URL: "redis://{{ include "todo-app.fullname" . }}-redis:{{ .Values.redis.service.port }}"
+  PORT: {{ .Values.api.service.port | quote }}
